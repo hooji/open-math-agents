@@ -1,0 +1,20 @@
+-- Step H1 of reduction CollatzConjecture.collatz_conjecture.R1.H2.R2
+-- Credit: @hooji
+
+/-!
+Every `n` with `2 < n < 301989888` has a smaller Collatz iterate.
+
+Even `n` and `n = 1 mod 4` drop within three steps. For `n = 3 mod 4` write `n = r + 65536 * m`.
+
+* The first `j` steps of the shortcut map `x ↦ x / 2` or `(3 x + 1) / 2` only see the residue modulo `2 ^ j`
+  (`Titer_add`), so if `r` itself drops below `r` within 16 steps, every `n` in its class drops too
+  (`class_descent`). A scalar walk over the residues checks this for all classes but 2114 (`walk`).
+* For each of the 2114 surviving classes the kernel checks the `4608` numbers `r + 65536 * m` directly. A batch
+  is one natural number holding up to 4096 values in 64-bit lanes; the map is applied to all lanes at once with
+  a few additions, subtractions, multiplications, divisions and bitwise ANDs of big numbers, and a lane is set
+  to zero once its value is below its start. A batch is accepted when the whole number is zero. Namespace `CV`
+  proves that these operations do what is claimed lane by lane (`runR_sound`, `batchS_sound`).
+
+The surviving classes are checked one after another inside eight proofs (`blk7` down to `blk0`), which keeps the
+memory use of the kernel low.
+-/

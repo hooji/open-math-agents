@@ -8,35 +8,36 @@ import OMAReductions.R_CollatzConjecture_collatz_conjecture_R1
 
 Let `m` be the least element of a cycle of the Collatz map, with `o` odd and `e` even steps per period.
 
-* `H1`: every `n` with `2 < n < 2 ^ 24` has a smaller iterate. So `m ≤ 2` (the cycle is `1 → 4 → 2 → 1`)
-  or `m ≥ 2 ^ 24`.
+* `H1`: every `n` with `2 < n < 301989888` (`= 9 * 2 ^ 25`) has a smaller iterate. So `m ≤ 2` (the cycle is
+  `1 → 4 → 2 → 1`) or `m ≥ 301989888`.
 * Going once round the cycle multiplies by `3 ^ o / 2 ^ e` times a factor of at most `(1 + 1 / (3 m)) ^ o`,
   so `3 ^ o < 2 ^ e` and `2 ^ e * m ^ o ≤ (3 * m + 1) ^ o` (proved in `main`).
-* `H2`: with `m ≥ 2 ^ 24` those two inequalities force `o ≥ 12276`. This is a statement about the
-  approximations of `log 3 / log 2` by fractions `e / o` (the last one excluded is `18403 / 11611`).
-* `H3`: what is left, and genuinely open: no cycle with least element at least `2 ^ 24` and at least
-  `12276` odd steps.
+* `H2`: with `m ≥ 301989888` those two inequalities force `o ≥ 47468`. This is a statement about the
+  approximations of `log 3 / log 2` by fractions `e / o`: the last one excluded is `24727 / 15601`, and
+  `75235 / 47468` is the first that is not.
+* `H3`: what is left, and genuinely open: no cycle with least element at least `301989888` and at least
+  `47468` odd steps (hence at least `122703` steps in all).
 -/
 
 namespace OMA.R_CollatzConjecture_collatz_conjecture_R1_H2_R2
 
 open CollatzConjecture
 
-/-- Every `n` with `2 < n < 2 ^ 24` has a smaller iterate. -/
+/-- Every `n` with `2 < n < 301989888` has a smaller iterate. -/
 def H1 : Prop :=
-  ∀ n : ℕ, 2 < n → n < 16777216 → ∃ i : ℕ, collatzStep^[i] n < n
+  ∀ n : ℕ, 2 < n → n < 301989888 → ∃ i : ℕ, collatzStep^[i] n < n
 
-/-- Fewer than `12276` odd steps cannot balance a cycle whose least element is at least `2 ^ 24`. -/
+/-- Fewer than `47468` odd steps cannot balance a cycle whose least element is at least `301989888`. -/
 def H2 : Prop :=
-  ∀ o e : ℕ, 0 < o → o < 12276 → 3 ^ o < 2 ^ e → 50331649 ^ o < 2 ^ e * 16777216 ^ o
+  ∀ o e : ℕ, 0 < o → o < 47468 → 3 ^ o < 2 ^ e → 905969665 ^ o < 2 ^ e * 301989888 ^ o
 
-/-- No cycle with least element at least `2 ^ 24` and at least `12276` odd steps. -/
+/-- No cycle with least element at least `301989888` and at least `47468` odd steps. -/
 def H3 : Prop :=
-  ∀ n k o e : ℕ, 16777216 ≤ n → 0 < k → collatzStep^[k] n = n →
+  ∀ n k o e : ℕ, 301989888 ≤ n → 0 < k → collatzStep^[k] n = n →
     (∀ i : ℕ, n ≤ collatzStep^[i] n) →
     o = ((Finset.range k).filter (fun i => collatzStep^[i] n % 2 = 1)).card →
     e = ((Finset.range k).filter (fun i => collatzStep^[i] n % 2 = 0)).card →
-    12276 ≤ o → 3 ^ o < 2 ^ e → 2 ^ e * n ^ o ≤ (3 * n + 1) ^ o → False
+    47468 ≤ o → 3 ^ o < 2 ^ e → 2 ^ e * n ^ o ≤ (3 * n + 1) ^ o → False
 
 lemma cs_even {x : ℕ} (h : x % 2 = 0) : collatzStep x = x / 2 := by
   simp [collatzStep, Nat.even_iff, h]
@@ -164,10 +165,10 @@ theorem main : H1 → H2 → H3 → OMA.R_CollatzConjecture_collatz_conjecture_R
     rw [← hnm]
     exact orbit_small (k - j) m (by omega)
   · exfalso
-    by_cases hmN : m < 16777216
+    by_cases hmN : m < 301989888
     · obtain ⟨i, hi⟩ := h1 m (by omega) hmN
       exact absurd (hmmin i) (by omega)
-    · have hmN' : 16777216 ≤ m := Nat.le_of_not_lt hmN
+    · have hmN' : 301989888 ≤ m := Nat.le_of_not_lt hmN
       -- `m` is odd, otherwise the next value is smaller
       have hodd : m % 2 = 1 := by
         rcases Nat.mod_two_eq_zero_or_one m with he | ho
@@ -188,20 +189,20 @@ theorem main : H1 → H2 → H3 → OMA.R_CollatzConjecture_collatz_conjecture_R
           calc 2 ^ e * m ^ o * m = 2 ^ e * m * m ^ o := by ring
             _ ≤ (3 * m + 1) ^ o * m := hB
         exact Nat.le_of_mul_le_mul_right this hmpos
-      have hoS : 12276 ≤ o := by
+      have hoS : 47468 ≤ o := by
         by_contra hc
         have h4 := h2 o e hO (Nat.lt_of_not_le hc) h3lt
         -- (3 m + 1) * N ≤ (3 N + 1) * m
-        have s1 : (3 * m + 1) * 16777216 ≤ 50331649 * m := by omega
-        have s2 : ((3 * m + 1) * 16777216) ^ o ≤ (50331649 * m) ^ o := Nat.pow_le_pow_left s1 o
+        have s1 : (3 * m + 1) * 301989888 ≤ 905969665 * m := by omega
+        have s2 : ((3 * m + 1) * 301989888) ^ o ≤ (905969665 * m) ^ o := Nat.pow_le_pow_left s1 o
         rw [mul_pow, mul_pow] at s2
-        have s3 : 2 ^ e * m ^ o * 16777216 ^ o ≤ (3 * m + 1) ^ o * 16777216 ^ o :=
+        have s3 : 2 ^ e * m ^ o * 301989888 ^ o ≤ (3 * m + 1) ^ o * 301989888 ^ o :=
           Nat.mul_le_mul_right _ hprod
-        have s4 : 2 ^ e * 16777216 ^ o * m ^ o ≤ 50331649 ^ o * m ^ o := by
-          calc 2 ^ e * 16777216 ^ o * m ^ o = 2 ^ e * m ^ o * 16777216 ^ o := by ring
-            _ ≤ (3 * m + 1) ^ o * 16777216 ^ o := s3
-            _ ≤ 50331649 ^ o * m ^ o := s2
-        have s5 : 2 ^ e * 16777216 ^ o ≤ 50331649 ^ o :=
+        have s4 : 2 ^ e * 301989888 ^ o * m ^ o ≤ 905969665 ^ o * m ^ o := by
+          calc 2 ^ e * 301989888 ^ o * m ^ o = 2 ^ e * m ^ o * 301989888 ^ o := by ring
+            _ ≤ (3 * m + 1) ^ o * 301989888 ^ o := s3
+            _ ≤ 905969665 ^ o * m ^ o := s2
+        have s5 : 2 ^ e * 301989888 ^ o ≤ 905969665 ^ o :=
           Nat.le_of_mul_le_mul_right s4 (by positivity)
         omega
       exact h3 m k o e hmN' hk hmcyc hmmin ho.symm he.symm hoS h3lt hprod
